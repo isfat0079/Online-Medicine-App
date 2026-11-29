@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Online Medicine App – Live Demo</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f7f6;--card:#fff;--tx:#18322d;--mu:#5c7470;--ac:#0f8b6d;--ac2:#e6f5f0;--bd:#d5e2de;--er:#b3261e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a18;--card:#16241f;--tx:#e3f0ec;--mu:#8fa8a2;--ac:#3fc9a3;--ac2:#1b3a32;--bd:#2a413b;--er:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a18;--card:#16241f;--tx:#e3f0ec;--mu:#8fa8a2;--ac:#3fc9a3;--ac2:#1b3a32;--bd:#2a413b;--er:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 12px}
+button.on,button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+input{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.msg{margin-top:10px;padding:10px;border-radius:8px;background:var(--ac2)}.msg.e{color:var(--er)}
+.mu{color:var(--mu);font-size:13px}.x{color:var(--er);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Online Medicine App</h1><span id="who"></span></header>
+<div id="app"></div>
+<p class="mu">Browser port of a JavaFX desktop pharmacy app (Java source on GitHub). Data is saved in your browser only.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="medpharma-demo-v1";
+const seed=()=>({items:[
+{id:"MED-1001",type:"med",name:"Paracetamol",mf:"Square",dose:500,unit:"tablet",price:0.5,qty:200,exp:"31/12/2028"},
+{id:"MED-1002",type:"med",name:"Amoxicillin",mf:"Beximco",dose:250,unit:"capsule",price:1.2,qty:80,exp:"15/03/2024"},
+{id:"MED-1003",type:"med",name:"Ibuprofen",mf:"Incepta",dose:400,unit:"tablet",price:0.8,qty:120,exp:"20/06/2027"},
+{id:"MA-2001",type:"acc",name:"Digital Thermometer",mf:"Omron",model:"TH-100",price:12.5,qty:25},
+{id:"MA-2002",type:"acc",name:"BP Monitor",mf:"Omron",model:"BP-770",price:45,qty:10}],orders:[]});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pd=s=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);return m?new Date(+m[3],m[2]-1,+m[1]):null};
+const expired=i=>i.type==="med"&&pd(i.exp)<new Date();
+const rid=(p,n)=>p+String(Math.floor(Math.random()*n)).padStart(String(n).length-1,"0");
+let role=null,view=null,msg="";
+const EMP=[["add","Add Medicine"],["acc","Add Accessory"],["inv","View Inventory"],["exp","Expired Medicines"],["req","Order Requests"]];
+const CUS=[["find","Search Items"],["ord","Request Order"],["det","Order Details"],["pay","Pay Bill"]];
+const m=(t,e)=>`<div class="msg${e?" e":""}">${t}</div>`;
+const f=(id,l,t="text",ph="")=>`<label>${l}<input id="${id}" type="${t}" placeholder="${ph}"></label>`;
+const v=id=>$("#"+id).value.trim();
+const table=(h,rows)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.join("")||`<tr><td colspan="${h.length}">Nothing found.</td></tr>`}</table></div>`;
+const itemRow=i=>`<tr><td>${i.id}</td><td>${esc(i.name)}</td><td>${esc(i.mf)}</td><td>${i.type==="med"?i.dose+" mg, "+esc(i.unit):"Model "+esc(i.model)}</td><td>${i.type==="med"?(expired(i)?`<span class="x">${i.exp} (expired)</span>`:i.exp):"–"}</td><td>$${i.price.toFixed(2)}</td><td>${i.qty}</td></tr>`;
+const IH=["ID","Name","Manufacturer","Details","Expiry","Price","Qty"];
+
+function login(){const id=v("lid");role=id==="1234"?"emp":"cus";view=role==="emp"?"inv":"find";msg="";draw()}
+function logout(){role=null;draw()}
+function go(x){view=x;msg="";draw()}
+
+function addMed(){try{
+ const n=v("n"),mf=v("mf"),exp=v("ex"),unit=v("u"),p=parseFloat(v("p")),d=parseFloat(v("d")),q=parseInt(v("q"));
+ if(!n||!mf||!unit||isNaN(p)||isNaN(d)||isNaN(q)||q<0)throw "Please fill all fields with valid values.";
+ if(!pd(exp))throw "Expiration date must be dd/MM/yyyy.";
+ const id=rid("MED-",10000);S.items.push({id,type:"med",name:n,mf,dose:d,unit,price:p,qty:q,exp});save();
+ msg=m("Medicine added. ID: <b>"+id+"</b>");}catch(e){msg=m(esc(e),1)}draw()}
+function addAcc(){try{
+ const n=v("n"),mf=v("mf"),model=v("mo"),p=parseFloat(v("p")),q=parseInt(v("q"));
+ if(!n||!mf||!model||isNaN(p)||isNaN(q)||q<0)throw "Please fill all fields with valid values.";
+ const id=rid("MA-",10000);S.items.push({id,type:"acc",name:n,mf,model,price:p,qty:q});save();
+ msg=m("Accessory added. ID: <b>"+id+"</b>");}catch(e){msg=m(esc(e),1)}draw()}
+function viewReq(accept){const o=S.orders.find(x=>x.id.toLowerCase()===v("oid").toLowerCase());
+ if(!v("oid"))msg=m("Please enter a valid Order ID.",1);
+ else if(!o)msg=m("Order not found.",1);
+ else if(o.status==="Complete")msg=m("This order has already been completed.");
+ else if(!accept)msg=m(`Order <b>${o.id}</b> · Item ${o.item} · By ${esc(o.by)} · Qty ${o.qty} · Status ${o.status}`);
+ else{const it=S.items.find(x=>x.id===o.item);
+  if(!it||it.qty<o.qty)msg=m("Insufficient stock to complete this order.",1);
+  else{it.qty-=o.qty;o.status="Complete";save();msg=m("Order accepted and completed. Stock updated.")}}draw()}
+function search(){const q=v("q").toLowerCase();
+ $("#res").innerHTML=table(IH,S.items.filter(i=>i.name.toLowerCase().includes(q)||i.mf.toLowerCase().includes(q)||i.id.toLowerCase()===q).map(itemRow))}
+function order(){const id=v("i").toUpperCase(),by=v("c"),q=parseInt(v("q"));
+ const it=S.items.find(x=>x.id===id);
+ if(!id||!by||!(q>0))msg=m("Please fill in all fields correctly.",1);
+ else if(!it)msg=m("Item not found. Check the Item ID in Search Items.",1);
+ else{const oid=rid("ORD-",1000);S.orders.push({id:oid,item:id,by,qty:q,status:"New",date:new Date().toLocaleDateString("en-GB")});save();msg=m("Order placed. Order ID: <b>"+oid+"</b>")}draw()}
+function details(){const o=S.orders.find(x=>x.id.toLowerCase()===v("oid").toLowerCase());
+ msg=o?m(`Order <b>${o.id}</b> · Item ${o.item} · Qty ${o.qty} · Status ${o.status} · Date ${o.date}`):m("Order not found.",1);draw()}
+function pay(){const o=S.orders.find(x=>x.id.toLowerCase()===v("oid").toLowerCase());
+ const it=o&&S.items.find(x=>x.id===o.item);
+ msg=!o?m("Order not found. Please check the Order ID.",1):!it?m("Item not found for this order.",1):
+ m(`<b>Bill Details</b><br>Order: ${o.id}<br>Customer: ${esc(o.by)}<br>Item: ${esc(it.name)}<br>Quantity: ${o.qty}<br>Unit price: $${it.price.toFixed(2)}<br><b>Total: $${(it.price*o.qty).toFixed(2)}</b><br>Status: Payment successful`);draw()}
+function reset(){S=seed();save();msg=m("Demo data reset.");draw()}
+
+const VIEWS={
+ add:()=>`<h2>Add Medicine</h2><div class="g">${f("n","Name")}${f("mf","Manufacturer")}${f("ex","Expiration date (dd/MM/yyyy)","text","31/12/2028")}${f("u","Unit","text","tablet")}${f("p","Unit price","number")}${f("d","Dose (mg)","number")}${f("q","Quantity","number")}</div><button class="p" onclick="addMed()">Add Medicine</button>`,
+ acc:()=>`<h2>Add Medical Accessory</h2><div class="g">${f("n","Name")}${f("mf","Manufacturer")}${f("mo","Model no.")}${f("p","Unit price","number")}${f("q","Quantity","number")}</div><button class="p" onclick="addAcc()">Add Accessory</button>`,
+ inv:()=>`<h2>Inventory</h2>${table(IH,S.items.map(itemRow))}<p><button onclick="reset()">Reset demo data</button></p>`,
+ exp:()=>`<h2>Expired Medicines</h2>${table(IH,S.items.filter(expired).map(itemRow))}`,
+ req:()=>`<h2>Order Requests</h2>${f("oid","Order ID","text","ORD-123")}<button onclick="viewReq(0)">View</button> <button class="p" onclick="viewReq(1)">Accept order</button>${S.orders.length?`<p class="mu">Existing orders: ${S.orders.map(o=>o.id+" ("+o.status+")").join(", ")}</p>`:""}`,
+ find:()=>`<h2>Search Items</h2>${f("q","Name, manufacturer or ID")}<button class="p" onclick="search()">Search</button><div id="res" style="margin-top:10px"></div>`,
+ ord:()=>`<h2>Request an Order</h2><div class="g">${f("i","Item ID","text","MED-1001")}${f("c","Your contact")}${f("q","Quantity","number")}</div><button class="p" onclick="order()">Place order</button>`,
+ det:()=>`<h2>Order Details</h2>${f("oid","Order ID")}<button class="p" onclick="details()">View</button>`,
+ pay:()=>`<h2>Pay Bill</h2>${f("oid","Order ID")}<button class="p" onclick="pay()">Pay</button>`
+};
+
+function draw(){
+ $("#who").innerHTML=role?`${role==="emp"?"Employee":"Customer"} <button onclick="logout()">Log out</button>`:"";
+ if(!role){$("#app").innerHTML=`<div class="card"><h2>Login</h2>${f("lid","User ID")}<button class="p" onclick="login()">Login</button><p class="mu">Demo: enter <b>1234</b> for the employee view, or any other ID for the customer view.</p></div>`;return}
+ const tabs=(role==="emp"?EMP:CUS).map(([k,l])=>`<button class="${k===view?"on":""}" onclick="go('${k}')">${l}</button>`).join("");
+ $("#app").innerHTML=`<div class="tabs">${tabs}</div><div class="card">${VIEWS[view]()}${msg}</div>`;
+}
+draw();
+</script>
+</body>
+</html>
