@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.PayBill_Controller">
+   <children>
+      <Button layoutX="246.0" layoutY="340.0" mnemonicParsing="false" onAction="#payBill" text="Pay Bill" textFill="#ef0c0c" />
+      <TextArea fx:id="billDetailsTa" layoutX="128.0" layoutY="92.0" prefHeight="234.0" prefWidth="318.0" />
+      <Button layoutX="54.0" layoutY="353.0" mnemonicParsing="false" onAction="#back" prefHeight="26.0" prefWidth="54.0" text="Back" textFill="#ec0808" />
+      <Button layoutX="476.0" layoutY="353.0" mnemonicParsing="false" onAction="#logout" text="Logout" textFill="#ef0606" />
+      <TextField fx:id="orderIdTf" layoutX="128.0" layoutY="46.0" promptText="Order Id" />
+   </children>
+</AnchorPane>

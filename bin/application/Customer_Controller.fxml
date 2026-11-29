@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="application.Customer_Controller">
+   <children>
+      <Button layoutX="182.0" layoutY="242.0" mnemonicParsing="false" onAction="#logout" prefHeight="26.0" prefWidth="107.0" text="Logout" textFill="#d90d0d" />
+      <Button layoutX="182.0" layoutY="77.0" mnemonicParsing="false" onAction="#requestOrder" text="Request an order" textFill="#e71111" />
+      <Button layoutX="181.0" layoutY="117.0" mnemonicParsing="false" onAction="#findItems" prefHeight="26.0" prefWidth="111.0" text="Search for items" textFill="#f71414" />
+      <Button layoutX="180.0" layoutY="159.0" mnemonicParsing="false" onAction="#ViewOrderDetails" text="View order details" textFill="#ea1111" />
+      <Button layoutX="180.0" layoutY="200.0" mnemonicParsing="false" onAction="#PayBill" prefHeight="26.0" prefWidth="111.0" text="Pay the bill" textFill="#e40c0c" />
+   </children>
+</AnchorPane>
